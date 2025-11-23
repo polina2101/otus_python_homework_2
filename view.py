@@ -1,21 +1,21 @@
-from controller import find_contact, create_contact, update_contact, delete_contact, list_contacts
+from controller import Controller
 from model import Contact, ContactNotFound
 
 
-def find():
+def find(controller: Controller):
     name = input("Введите имя: ")
     try:
-        contact = find_contact(name)
+        contact = controller.find_contact(name)
     except ContactNotFound as e:
         print(e.message)
         return
     print(contact)
 
 
-def create():
+def create(controller: Controller):
     name = str(input("Введите имя: "))
     try:
-        find_contact(name)
+        controller.find_contact(name)
         print("Контакт с таким именем существует")
         return
     except ContactNotFound:
@@ -23,35 +23,35 @@ def create():
 
     phone = input("Введите телефон: ")
     note = input("Введите заметку: ")
-    create_contact(name, phone, note)
+    controller.create_contact(name, phone, note)
     print("Контакт успешно сохранен")
 
 
-def update():
+def update(controller: Controller):
     name = input("Введите имя: ")
     try:
-        find_contact(name)
+        controller.find_contact(name)
     except ContactNotFound as e:
         print(e.message)
         return
     phone = input("Измените номер телефона: ")
     note = input("Введите заметку: ")
-    update_contact(name, phone, note)
+    controller.update_contact(name, phone, note)
 
 
-def delete():
+def delete(controller: Controller):
     name = input("Введите имя: ")
     try:
-        find_contact(name)
+        controller.find_contact(name)
     except ContactNotFound as e:
         print(e.message)
         return
-    delete_contact(name)
-    print("Контакт {name} успешно удалён")
+    controller.delete_contact(name)
+    print(f"Контакт {name} успешно удалён")
 
 
-def show():
-    contacts: list[Contact] = list_contacts()
+def show(controller: Controller):
+    contacts: list[Contact] = controller.list_contacts()
     for contact in contacts:
         print(contact)
 
@@ -69,19 +69,19 @@ def ask_for_command() -> str:
     return command
 
 
-def menu():
+def menu(controller: Controller):
     command = ask_for_command()
     while command != "6":
         if command == "1":
-            show()
+            show(controller)
         elif command == "2":
-            find()
+            find(controller)
         elif command == "3":
-            create()
+            create(controller)
         elif command == "4":
-            update()
+            update(controller)
         elif command == "5":
-            delete()
+            delete(controller)
         else:
             print(f"Неизвестная команда: {command}")
         command = ask_for_command()

@@ -2,16 +2,15 @@ from model import PhoneBook, Contact
 import csv
 import os
 
+
 class PhoneBookNotFound(Exception):
     def __init__(self, message: str):
         super().__init__(message)
         self.message = message
 
+
 class FileReader:
-    def __init__(self, filepath: str = "phone_book.csv"):
-        if not os.path.exists(filepath):
-            message = f"Книжка {filepath} не найдена."
-            raise PhoneBookNotFound(message)
+    def __init__(self, filepath: str):
         self.filepath = filepath
 
     def create_book(self) -> PhoneBook:
@@ -31,9 +30,7 @@ class FileReader:
 
 
 class FileWriter:
-    def __init__(self, phonebook: PhoneBook, filepath: str = "phone_book.csv"):
-        if not os.path.exists(filepath):
-            raise PhoneBookNotFound(f"Книжка {filepath} не найдена.")
+    def __init__(self, phonebook: PhoneBook, filepath: str):
         self.phonebook = phonebook
         self.filepath = filepath
 
@@ -46,31 +43,33 @@ class FileWriter:
                 writer.writerow([contact.name, contact.phone, contact.note])
 
 
-def find_contact(name: str) -> Contact | None:
-    book = FileReader().create_book()
-    contact = book.find_contact(name)
-    return contact
+class Controller:
+    def __init__(self, filepath: str):
+        if not os.path.exists(filepath):
+            message = f"Книжка {filepath} не найдена."
+            raise PhoneBookNotFound(message)
+        self.filepath = filepath
 
+    def find_contact(self, name: str) -> Contact | None:
+        book = FileReader(self.filepath).create_book()
+        contact = book.find_contact(name)
+        return contact
 
-def create_contact(name: str, phone: str, note: str):
-    book = FileReader().create_book()
-    book.create_contact(name, phone, note)
-    FileWriter(book).write_book()
+    def create_contact(self, name: str, phone: str, note: str):
+        book = FileReader(self.filepath).create_book()
+        book.create_contact(name, phone, note)
+        FileWriter(book, self.filepath).write_book()
 
+    def update_contact(self, name: str, phone: str, note: str):
+        book = FileReader(self.filepath).create_book()
+        book.update_contact(name, phone, note)
+        FileWriter(book, self.filepath).write_book()
 
-def update_contact(name: str, phone: str, note: str):
-    book = FileReader().create_book()
-    book.update_contact(name, phone, note)
-    FileWriter(book).write_book()
+    def delete_contact(self, name: str):
+        book = FileReader(self.filepath).create_book()
+        book.delete_contact(name)
+        FileWriter(book, self.filepath).write_book()
 
-
-def delete_contact(name: str):
-    book = FileReader().create_book()
-    book.delete_contact(name)
-    FileWriter(book).write_book()
-
-
-def list_contacts() -> list[Contact]:
-    book = FileReader().create_book()
-    return book.contacts
-
+    def list_contacts(self) -> list[Contact]:
+        book = FileReader(self.filepath).create_book()
+        return book.contacts

@@ -44,4 +44,3 @@ class PhoneBook:
                     contact.phone = phone
                 if note != "":
                     contact.note = note
-
